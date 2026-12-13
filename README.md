@@ -38,7 +38,7 @@
     python scripts/seed_demo.py          # 三天演示活动 + 发布 v1
     uvicorn app.main:app --app-dir backend --port 8114
 
-`.env` 必填项：`DATABASE_URL`（`postgresql+psycopg://用户:口令@主机:端口/库名`）、`EXEC_TOKEN`、`STAFF_TOKEN`；可选 `EVT03_VALIDATE_URL`、`EVT09_TOKEN_URL`、`EXEC_PIN`、`STAFF_PIN`。仓库内不含任何真实口令，`.env` 已被 .gitignore 忽略。
+`.env` 必填项：`DATABASE_URL`（写法：postgresql+psycopg 驱动 + 用户名/口令/主机/端口/库名，按你的实例填写）、`EXEC_TOKEN`、`STAFF_TOKEN`；可选 `EVT03_VALIDATE_URL`、`EVT09_TOKEN_URL`、`EXEC_PIN`、`STAFF_PIN`。仓库内不含任何真实口令，`.env` 已被 .gitignore 忽略。
 
 ### 3.3 前端
 
