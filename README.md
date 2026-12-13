@@ -43,8 +43,8 @@
 ### 3.3 前端
 
     cd frontend
-    pnpm install --frozen-lockfile   # 仓库带 pnpm-lock.yaml；package.json 已放行 esbuild 安装脚本
-    pnpm build                       # 产物 frontend/dist，后端会自动托管（单端口即可验收）
+    pnpm install --frozen-lockfile --config.dangerouslyAllowAllBuilds=true   # pnpm 11 默认拦截依赖安装脚本，需放行 esbuild
+    pnpm run build                   # 产物 frontend/dist，后端会自动托管（单端口即可验收）
 
 开发期可 `pnpm dev`（默认 5174），接口走同源代理时直接在浏览器打开对应路径。
 
