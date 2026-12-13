@@ -1,0 +1,18 @@
+# 依赖与构建产物
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+frontend/dist/
+*.tsbuildinfo
+
+# 运行期配置（含连接串与口令，绝不入库）
+.env
+backend/.env
+
+# 本地运行产物
+*.log
+!docs/checks/*.log
+evidence/local/

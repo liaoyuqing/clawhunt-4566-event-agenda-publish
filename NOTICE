@@ -1,0 +1,9 @@
+本仓库包含的第三方资源：
+
+1. Noto Sans SC（backend/fonts/NotoSansSC-Regular.ttf）
+   版权：Google LLC / Adobe，SIL Open Font License 1.1
+   用途：导出 PDF 时嵌入中文字形，保证验收机缺中文字体时也不出现方框。
+   许可全文：https://openfontlicense.org/
+
+2. React、Vite、TypeScript、FastAPI、SQLAlchemy、Alembic、openpyxl、ReportLab、PyMuPDF、Playwright
+   均按其各自开源许可使用，仅作为依赖引入，未修改源码。
