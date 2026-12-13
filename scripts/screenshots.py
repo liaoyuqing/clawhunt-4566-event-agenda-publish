@@ -21,6 +21,23 @@ def post(path, payload, token):
     with urllib.request.urlopen(req) as resp:
         return json.loads(resp.read().decode())
 
+def patch(path, payload, token):
+    data = json.dumps(payload).encode()
+    req = urllib.request.Request(BASE + path, data=data, method='PATCH', headers={'Content-Type': 'application/json', 'X-Staff-Token': token})
+    with urllib.request.urlopen(req) as resp:
+        return json.loads(resp.read().decode())
+
+def demo_move(eid, staff):
+    """把第二天下午的『产品分论坛：新版本能力』移到第三天 15:45 分会场A 并发布，供截图展示 v2 终态。"""
+    agenda = get('/api/public/events/' + eid + '/agenda')
+    days = [d['date'] for d in agenda['days']]
+    day3 = days[-1]
+    sessions = agenda['sessions']
+    target = [s for s in sessions if s['title'].startswith('产品分论坛')][0]
+    area_a = [s['area']['id'] for s in sessions if s['area']['name'].startswith('分会场A')][0]
+    patch('/api/admin/sessions/' + target['id'], {'day': day3, 'area_id': area_a, 'start_at': day3 + 'T07:45:00Z', 'end_at': day3 + 'T09:00:00Z'}, staff)
+    out = post('/api/admin/events/' + eid + '/agenda/publish', {'actor': '活动负责人'}, staff)
+    print('demo move published', out['version']['label'], 'moved to', day3, '15:45-17:00')
 events = get('/api/public/events')['items']
 ev = events[0]
 eid = ev['id']
@@ -38,6 +55,8 @@ coops = staff_get('/api/admin/events/' + eid + '/cooperations')['items']
 jia = [c for c in coops if c['name'] == '云启科技'][0]
 token = post('/api/admin/events/' + eid + '/partner-links', {'cooperation_id': jia['id'], 'ttl_hours': 72}, STAFF)['token']
 print('partner token', token)
+if os.environ.get('EVT_DEMO_MOVE') == '1':
+    demo_move(eid, STAFF)
 
 console_lines = []
 with sync_playwright() as p:
@@ -83,7 +102,8 @@ with sync_playwright() as p:
     btn = page2.get_by_text('预览手机入口页')
     if btn.count():
         btn.first.click()
-        page2.wait_for_timeout(800)
+        page2.wait_for_selector('.preview-panel', timeout=15000)
+        page2.wait_for_timeout(400)
         page2.screenshot(path=str(OUT / 'desktop-admin-preview-1280.png'), full_page=True)
         print('shot desktop-admin-preview-1280.png')
     browser.close()

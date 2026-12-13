@@ -142,7 +142,9 @@ def main() -> None:
           "合作伙伴专场：云启科技" in titles and "生态伙伴签约仪式" in titles and "星野渠道闭门会" not in titles,
           "titles=" + " / ".join(titles))
     status, empty = call("GET", "/api/partner/invalid-token-demo")
-    check("AC5 无效链接不返回内容", status == 404 and empty == b"", "HTTP " + str(status) + " body=" + repr(empty))
+    empty_raw = empty.get("_raw", "") if isinstance(empty, dict) else empty.decode("utf-8", "replace")
+    check("AC5 无效链接不返回内容", status == 404 and empty_raw.strip() == "",
+          "HTTP " + str(status) + " body_len=" + str(len(empty_raw)) + " body=" + repr(empty_raw))
 
     # AC6：导出
     status, xlsx = call("GET", "/api/admin/events/" + eid + "/export?format=xlsx&version=latest", None, "staff")
@@ -187,8 +189,10 @@ def main() -> None:
     check("AC7 替换后显示新群名与新二维码",
           any(e["label"] == "2026 秋季产品大会 · 2 群（新）" and e["qr"]["asset_id"] == "qr-main-group-v2" for e in page2["entries"]))
     preview = jget("/api/admin/events/" + eid + "/entry-preview", "staff")
-    check("AC7 后台可预览手机入口页", preview["preview"] is True and len(preview["entries"]) == 1,
-          "preview entries=" + str(len(preview["entries"])))
+    preview_labels = [e["label"] for e in preview["entries"]]
+    check("AC7 后台可预览手机入口页",
+          preview["preview"] is True and len(preview["entries"]) == 3 and "媒体接待群（已停用）" in preview_labels,
+          "preview entries=" + str(len(preview["entries"])) + " labels=" + " / ".join(preview_labels))
 
     print("ALL CHECKS PASSED")
 

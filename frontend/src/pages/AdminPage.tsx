@@ -14,6 +14,7 @@ interface PartnerLinkItem {
   id: string;
   token: string;
   cooperation_id: string;
+  cooperation_name?: string | null;
   audience: string | null;
   expires_at: string | null;
   revoked_at: string | null;
@@ -398,7 +399,7 @@ export default function AdminPage() {
           {links.map((l) => (
             <li key={l.id}>
               <div>
-                <strong>{l.audience ?? l.cooperation_id}</strong>
+                <strong>{l.audience ?? l.cooperation_name ?? l.cooperation_id}</strong>
                 <span className="hint">
                   {l.revoked_at ? "已撤回" : "有效至 " + (l.expires_at ?? "—")} · {l.url}
                 </span>

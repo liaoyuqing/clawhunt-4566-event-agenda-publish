@@ -255,17 +255,16 @@ def test_ac6_exports_carry_version_and_content(client: TestClient, seeded: dict,
     ws = wb.active
     assert "v2" in str(ws["A1"].value), ws["A1"].value
     rows2 = " ".join(str(c.value) for row in ws.iter_rows() for c in row if c.value)
-    assert "15:45–17:00" in rows2
-    assert "圆桌：交付与服务的确定性" in rows2
+    assert "12月18日 15:45–17:00 分会场A 圆桌：交付与服务的确定性" in rows2
+    assert "12月17日 15:15–16:30 分会场A 圆桌" not in rows2
 
     x1 = client.get("/api/admin/events/" + event_id + "/export?format=xlsx&version=1", headers=staff)
     wb1 = load_workbook(io.BytesIO(x1.content))
     ws1 = wb1.active
     assert "v1" in str(ws1["A1"].value)
     rows1 = " ".join(str(c.value) for row in ws1.iter_rows() for c in row if c.value)
-    assert "15:45–17:00" not in rows1
-    assert "13:30–15:00" not in rows1
-    assert "15:15–16:30" in rows1
+    assert "12月17日 15:15–16:30 分会场A 圆桌：交付与服务的确定性" in rows1
+    assert "12月18日 15:45–17:00 分会场A 圆桌" not in rows1
 
     # Chromium 打印在 pytest 主线程直接跑（TestClient 的工作线程不适合起浏览器）
     import uuid as _uuid

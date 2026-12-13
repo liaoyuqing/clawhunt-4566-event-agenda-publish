@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session as OrmSession
 from ..auth import require_staff
 from ..db import get_db
 from ..formatting import iso_utc, local_date_of
-from ..models import Entry, Event, PartnerLink, PublishVersion, Session as SessionRow
+from ..models import Cooperation, Entry, Event, PartnerLink, PublishVersion, Session as SessionRow
 from ..schemas import EntryIn, EntryPatchIn, EntryReplaceIn, PartnerLinkIn, PublishIn, SessionMoveIn
 from ..services import audit, entries as entries_service, export as export_service
 from ..services.publish import draft_state, publish as publish_service
@@ -300,13 +300,18 @@ def list_partner_links(event_id: uuid.UUID, db: OrmSession = Depends(get_db)) ->
     rows = db.scalars(
         select(PartnerLink).where(PartnerLink.event_id == event.id).order_by(PartnerLink.created_at.desc())
     ).all()
+    names = {
+        coop.id: coop.name
+        for coop in db.scalars(select(Cooperation).where(Cooperation.event_id == event.id)).all()
+    }
     return {
         "items": [
             {
                 "id": str(row.id),
                 "token": row.token,
                 "cooperation_id": str(row.cooperation_id),
-                "audience": row.audience,
+                "cooperation_name": names.get(row.cooperation_id),
+                "audience": row.audience or names.get(row.cooperation_id),
                 "expires_at": iso_utc(row.expires_at) if row.expires_at else None,
                 "revoked_at": iso_utc(row.revoked_at) if row.revoked_at else None,
                 "url": "/partner/" + row.token,
@@ -325,13 +330,16 @@ def create_partner_link(event_id: uuid.UUID, body: PartnerLinkIn, db: OrmSession
     version = current_version(db, event)
     if version is None:
         raise NotFound("活动尚未发布，不能签发摘要链接")
+    coop = db.get(Cooperation, body.cooperation_id)
+    if coop is None or coop.event_id != event.id:
+        raise NotFound("合作方不存在")
     token = secrets.token_urlsafe(12)
     row = PartnerLink(
         event_id=event.id,
         token=token,
         version_id=version.id,
         cooperation_id=body.cooperation_id,
-        audience=body.audience,
+        audience=body.audience or coop.name,
         expires_at=datetime.now(timezone.utc) + timedelta(hours=body.ttl_hours),
         created_by="运营",
     )
